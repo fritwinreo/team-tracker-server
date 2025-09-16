@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Team Tracker</title>
+  <style>
+    #map { height: 100vh; width: 100%; margin: 0; padding: 0; }
+    body, html { margin: 0; padding: 0; }
+  </style>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBX4kAFkXUnHpytxzOsjNzxIJEj3sK4yNo"></script>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    const socket = io();
+    let map;
+    let markers = {};
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: 0, lng: 0 },
+        zoom: 2
+      });
+    }
+
+    initMap();
+
+    socket.on('locationUpdate', (users) => {
+      for (const [userId, loc] of Object.entries(users)) {
+        if (!markers[userId]) {
+          markers[userId] = new google.maps.Marker({
+            position: loc,
+            map: map,
+            label: userId,
+          });
+        } else {
+          markers[userId].setPosition(loc);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
